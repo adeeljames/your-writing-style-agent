@@ -1,9 +1,9 @@
 import streamlit as st
 import os
 from dotenv import load_dotenv
-from utils import scrape_url, clean_text
+from utils import scrape_url, clean_text, extract_text_from_pdf, create_pdf
 from vector_store import VectorStorage
-from style_engine import StyleEngine
+from agentagno import StyleEngine
 
 # Load environment variables
 load_dotenv()
@@ -22,7 +22,6 @@ if "history" not in st.session_state:
     st.session_state.history = []
 
 # Initialize Engines
-@st.cache_resource
 def get_engines():
     return VectorStorage(), StyleEngine()
 
@@ -57,14 +56,21 @@ if st.session_state.page == "Upload Samples":
             st.warning("Please enter a URL.")
 
     # File Upload
-    st.subheader("Upload Text Files")
-    uploaded_files = st.file_uploader("Choose text files", type=["txt"], accept_multiple_files=True)
+    st.subheader("Upload Text or PDF Files")
+    uploaded_files = st.file_uploader("Choose files", type=["txt", "pdf"], accept_multiple_files=True)
     if st.button("Add Uploaded Files"):
         if uploaded_files:
             for uploaded_file in uploaded_files:
-                text = uploaded_file.read().decode("utf-8")
-                st.session_state.samples.append(clean_text(text))
-            st.success(f"Added {len(uploaded_files)} files.")
+                if uploaded_file.name.endswith(".pdf"):
+                    text = extract_text_from_pdf(uploaded_file)
+                else:
+                    text = uploaded_file.read().decode("utf-8")
+                
+                if not text.startswith("Error"):
+                    st.session_state.samples.append(clean_text(text))
+                else:
+                    st.error(text)
+            st.success(f"Processed {len(uploaded_files)} files.")
         else:
             st.warning("Please upload files first.")
 
@@ -150,10 +156,19 @@ elif st.session_state.page == "Generate Content":
                         st.markdown(generated_text)
                         
                         st.download_button(
-                            label="Download Output",
+                            label="Download Output (Markdown)",
                             data=generated_text,
                             file_name=f"{topic.replace(' ', '_')}_{content_type.lower()}.md",
                             mime="text/markdown"
+                        )
+                        
+                        # Generate PDF
+                        pdf_data = create_pdf(generated_text)
+                        st.download_button(
+                            label="Download Output (PDF)",
+                            data=pdf_data,
+                            file_name=f"{topic.replace(' ', '_')}_{content_type.lower()}.pdf",
+                            mime="application/pdf"
                         )
                     except Exception as e:
                         st.error(f"Generation failed: {str(e)}")

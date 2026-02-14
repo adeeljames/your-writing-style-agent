@@ -21,9 +21,12 @@ An agentic AI system that analyzes your writing style and generates new content 
 
 ### 1. Clone the repository
 ```bash
-git clone <repository-url>
-cd personal-writing-style-ai-agent
+git clone https://github.com/adeeljames/your-writing-style-agent.git
+cd your-writing-style-agent
 ```
+
+## 🎥 Demo Video
+A demo video of the agent in action can be found in the repository: `ai content agent.mov`.
 
 ### 2. Set up environment variables
 Create a `.env` file in the root directory:

@@ -2,10 +2,13 @@ streamlit
 agno
 groq
 voyageai
-pinecone-client
+pinecone
 langchain
 langchain-community
 beautifulsoup4
 requests
 python-dotenv
 lxml
+pypdf
+cloudscraper
+fpdf2

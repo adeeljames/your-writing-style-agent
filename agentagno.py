@@ -7,7 +7,7 @@ load_dotenv()
 
 class StyleEngine:
     def __init__(self):
-        self.model = Groq(id="llama-3.1-70b-versatile")
+        self.model = Groq(id="llama-3.3-70b-versatile")
         
     def analyze_style(self, sample_texts: list) -> str:
         """Analyzes the writing style of provided samples."""
